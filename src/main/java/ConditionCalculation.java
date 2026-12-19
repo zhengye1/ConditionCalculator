@@ -261,10 +261,12 @@ public class ConditionCalculation {
                 int[] ronArr = winnerIsDealer ? dealerRonArr : childRonArr;
 
                 List<Boolean> loseDanger = new ArrayList<>();
+                List<Integer> ronList = new ArrayList<>();
 
                 for (int ron : ronArr) {
                     if (kiriageMangan && ((!winnerIsDealer && ron == 7700) || (winnerIsDealer && ron == 11600)))
                         continue;
+                    ronList.add(ron);
                     Integer[] tempScore = Arrays.copyOf(currentScore, n);
                     adjustScoreRon(tempScore, loser, winner, ron, kyotaku, honba);
 
@@ -286,13 +288,13 @@ public class ConditionCalculation {
                         boolean curr = loseDanger.get(j);
                         if (!last && curr) start = j;
                         if (last && !curr) {
-                            printDealInDangerRange(result, ronArr, start, j - 1, winnerIsDealer, playerNames[loser], playerNames[winner]);
+                            printDealInDangerRange(result, ronList, start, j - 1, winnerIsDealer, playerNames[loser], playerNames[winner]);
                             start = -1;
                         }
                         last = curr;
                     }
                     if (last) {
-                        printDealInDangerRange(result, ronArr, start, loseDanger.size() - 1, winnerIsDealer, playerNames[loser], playerNames[winner]);
+                        printDealInDangerRange(result, ronList, start, loseDanger.size() - 1, winnerIsDealer, playerNames[loser], playerNames[winner]);
                     }
                 }
             }
@@ -663,27 +665,19 @@ public class ConditionCalculation {
         }
     }
 
-    private static void printDealInDangerRange(StringBuilder results, int[] ronList, int start, int end, boolean isDealer, String loserName, String winnerName) {
-        String base = loserName + "点" + winnerName;
-        if (start == end) {
-            results.append(base)
-                    .append("\t")
-                    .append(getYakuName(ronList[start], isDealer, "ron"))
-                    .append("以上会丢晋级资格\n");
-        } else if (end == ronList.length - 1) {
-            results.append(base)
-                    .append("\t")
-                    .append(getYakuName(ronList[start], isDealer, "ron"))
-                    .append("以上会丢晋级资格\n");
+    static void printDealInDangerRange(StringBuilder results, List<Integer> ronList, int start, int end, boolean isDealer, String loserName, String winnerName) {
+        results.append(loserName).append("点").append(winnerName).append("\t");
+        String startName = getYakuName(ronList.get(start), isDealer, "ron");
+        String endName = getYakuName(ronList.get(end), isDealer, "ron");
+        if (end == ronList.size() - 1) {
+            results.append(startName).append("以上");
+        } else if (start == end) {
+            results.append(startName);
+        } else if (start == 0) {
+            results.append(endName).append("以下");
         } else {
-            results.append(base)
-                    .append("\t");
-            if (start != 0) {
-                results.append(getYakuName(ronList[start], isDealer, "ron"))
-                        .append("以上");
-            }
-            results.append(getYakuName(ronList[end], isDealer, "ron"))
-                    .append("以下会丢晋级资格\n");
+            results.append(startName).append("以上").append(endName).append("以下");
         }
+        results.append("会丢晋级资格\n");
     }
 }
