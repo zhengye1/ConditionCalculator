@@ -152,13 +152,13 @@ public class ConditionCalculation {
                         boolean curr = resultList.get(j);
                         if (!last && curr) start = j;
                         if (last && !curr) {
-                            printDealinRange(results, ronList, start, j - 1, isDealer, player[i]);
+                            printDealinRange(results, ronList, start, j - 1, dealToDealer, player[i]);
                             start = -1;
                         }
                         last = curr;
                     }
                     if (last) {
-                        printDealinRange(results, ronList, start, resultList.size() - 1, isDealer, player[i]);
+                        printDealinRange(results, ronList, start, resultList.size() - 1, dealToDealer, player[i]);
                     }
                 }
             }
